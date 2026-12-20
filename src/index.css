@@ -1,8 +1,101 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: dark;
+  --bg-base: #09090b;      /* ほぼ黒のベース（FGDP-50のマットブラックに馴染む） */
+  --bg-elevated: #111114;  /* ほんのり浮かせる面（ホバーや入力欄用） */
+  --line-subtle: rgba(255, 255, 255, 0.08);
+  --text-main: #f4f4f5;
+  --text-muted: #71717a;
+  --accent-grad: linear-gradient(135deg, #22d3ee 0%, #8b5cf6 50%, #f43f5e 100%);
+}
+
+html,
 body {
-  background-color: #0e1014;
-  color: #f4f4f6;
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans",
+    "Noto Sans JP", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 数値やMIDIデータは等幅で綺麗に揃える */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* アクティブタブの下線やインジケーター用のロゴグラデーション */
+.fgdp-grad-bg {
+  background: var(--accent-grad);
+}
+
+.fgdp-grad-text {
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* スクロールバーを極細・控えめに */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* 入力フォーム（checkbox / range 等）の色味を統一 */
+input[type="checkbox"] {
+  accent-color: #8b5cf6;
+}
+input[type="range"] {
+  accent-color: #22d3ee;
+}
+/* セレクトボックス本体と、引き出したとき（option）のダークモード統一 */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #111114;
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.375rem;
+  padding: 0.4rem 2rem 0.4rem 0.7rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+select:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background-color: #16161b;
+}
+
+select:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35);
+}
+
+/* 引き出したリストの中身（Chrome / Edge / Firefox 対応） */
+select option {
+  background-color: #0e0e11;
+  color: #f4f4f5;
+  padding: 8px 12px;
+}
+
+select option:hover,
+select option:checked {
+  background-color: #27272a;
+  color: #ffffff;
 }

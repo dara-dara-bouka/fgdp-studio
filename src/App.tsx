@@ -757,84 +757,87 @@ export default function App() {
   });
 
   return (
-    <div className="flex h-screen bg-[#0e1014] text-zinc-100 overflow-hidden">
-      {/* Sidebar */}
-      <aside className="w-60 shrink-0 border-r border-zinc-800/80 bg-[#12151b] flex flex-col">
-        <div className="px-5 py-5 border-b border-zinc-800/80">
-          <div className="text-sm font-semibold tracking-widest text-white">
-            FGDP <span className="text-cyan-400">STUDIO</span>
-          </div>
-          <div className="text-[10px] text-zinc-500 mt-1">Beyond the Pad.</div>
-        </div>
-
-        <nav className="flex-1 p-3 space-y-1">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const active = activeNav === id;
-            return (
-              <button
-                key={id}
-                onClick={() => setActiveNav(id)}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
-                  active
-                    ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-                    : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100 border border-transparent'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-zinc-800/80 text-[11px] text-zinc-500 flex items-center justify-between">
-          <span className="flex items-center gap-2">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                status === 'Connected' ? 'bg-cyan-400' : 'bg-zinc-600'
-              }`}
-            />
-            {status}
+    <div className="flex flex-col h-screen bg-[#09090b] text-zinc-100 overflow-hidden">
+      {/* Top Bar (Minimal, single row) */}
+      <header className="h-14 shrink-0 border-b border-white/[0.08] px-6 flex items-center justify-between bg-[#09090b]/90 backdrop-blur">
+        <div className="flex items-center gap-3">
+          <img
+            src="/favicon.png"
+            alt="FGDP STUDIO"
+            className="w-6 h-6 object-contain"
+          />
+          <span className="text-sm font-semibold tracking-widest text-white">
+            FGDP <span className="fgdp-grad-text font-bold">STUDIO</span>
+          </span>
+          <span className="hidden sm:inline-block h-3.5 w-px bg-white/10 mx-1" />
+          <span className="hidden sm:inline-block text-[11px] text-zinc-500">
+            Beyond the Pad.
           </span>
         </div>
-      </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-14 shrink-0 border-b border-zinc-800/80 px-6 flex items-center justify-between bg-[#101318]">
-          <h1 className="text-sm font-semibold tracking-wide text-zinc-200 uppercase">
-            {NAV_ITEMS.find((n) => n.id === activeNav)?.label}
-          </h1>
-          <div className="flex items-center gap-3">
-            {midiAccess ? (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={connectMIDI}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition-colors"
-                >
-                  <Plug className="w-3.5 h-3.5 text-cyan-400" />
-                  Reconnect
-                </button>
-                <button
-                  onClick={disconnectMIDI}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-colors"
-                >
-                  Disconnect
-                </button>
-              </div>
-            ) : (
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 text-[11px] text-zinc-400">
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                status === 'Connected' ? 'fgdp-grad-bg' : 'bg-zinc-600'
+              }`}
+            />
+            <span className="hidden sm:inline">{status}</span>
+          </div>
+
+          {midiAccess ? (
+            <div className="flex items-center gap-2">
               <button
                 onClick={connectMIDI}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-cyan-500 hover:bg-cyan-400 text-zinc-950 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs text-zinc-200 bg-white/[0.06] hover:bg-white/[0.1] transition-colors"
               >
-                <Plug className="w-3.5 h-3.5" />
-                Connect FGDP-50
+                <Plug className="w-3.5 h-3.5 text-cyan-400" />
+                Reconnect
               </button>
-            )}
-          </div>
-        </header>
+              <button
+                onClick={disconnectMIDI}
+                className="px-3 py-1.5 rounded-md text-xs text-rose-400 hover:bg-rose-500/10 transition-colors"
+              >
+                Disconnect
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={connectMIDI}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium text-white fgdp-grad-bg hover:opacity-90 transition-opacity"
+            >
+              <Plug className="w-3.5 h-3.5" />
+              Connect FGDP-50
+            </button>
+          )}
+        </div>
+      </header>
 
-        <div className="flex-1 overflow-auto p-6">
+      {/* Navigation Tabs (Borderless, underline accent) */}
+      <nav className="shrink-0 border-b border-white/[0.08] px-6 flex items-center gap-6 overflow-x-auto bg-[#09090b]">
+        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+          const active = activeNav === id;
+          return (
+            <button
+              key={id}
+              onClick={() => setActiveNav(id)}
+              className={`relative py-3 flex items-center gap-2 text-xs font-medium whitespace-nowrap transition-colors ${
+                active ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span>{label}</span>
+              {active && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] fgdp-grad-bg rounded-full" />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Main Workspace */}
+      <main className="flex-1 overflow-auto">
+        <div className="max-w-6xl mx-auto px-6 py-8">
           {activeNav === 'dashboard' ? (
             <div className="max-w-5xl space-y-6">
               {/* Top Status Cards */}
