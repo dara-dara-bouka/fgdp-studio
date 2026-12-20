@@ -20,6 +20,8 @@ import {
   Download,
   Upload,
   Copy,
+  ChevronDown,
+  Check,
 } from 'lucide-react';
 
 type NavId =
@@ -198,6 +200,85 @@ const NAV_ITEMS: { id: NavId; label: string; icon: typeof LayoutDashboard }[] = 
   { id: 'kits', label: 'Kit Manager', icon: FolderKanban },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
+
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+function CustomSelect({
+  value,
+  onChange,
+  options,
+  placeholder = 'Select...',
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const selected = options.find((o) => o.value === value);
+
+  return (
+    <div ref={ref} className="relative w-full">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-md text-xs text-left transition-colors border ${
+          open
+            ? 'bg-[#16161b] border-violet-500/60 ring-1 ring-violet-500/30 text-white'
+            : 'bg-[#111114] border-white/[0.1] hover:border-white/[0.22] text-zinc-100'
+        }`}
+      >
+        <span className="truncate">{selected?.label ?? placeholder}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-150 ${
+            open ? 'rotate-180 text-white' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute z-40 left-0 right-0 mt-1.5 py-1 rounded-lg bg-[#0e0e12]/95 backdrop-blur-xl border border-white/[0.12] shadow-2xl shadow-black/70 max-h-56 overflow-y-auto">
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={opt.value || '__empty__'}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-left transition-colors ${
+                  isSelected
+                    ? 'bg-white/[0.08] text-white font-medium'
+                    : 'text-zinc-300 hover:bg-white/[0.05] hover:text-white'
+                }`}
+              >
+                <span className="truncate">{opt.label}</span>
+                {isSelected && <Check className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function App() {
   const [activeNav, setActiveNav] = useState<NavId>('dashboard');
@@ -1301,36 +1382,30 @@ export default function App() {
                   <label className="text-[11px] uppercase tracking-wider text-zinc-500">
                     MIDI Input (From Pad)
                   </label>
-                  <select
-                    value={selectedInputId}
-                    onChange={(e) => setSelectedInputId(e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-xs text-zinc-100"
-                  >
-                    {inputs.length === 0 && <option value="">No input devices</option>}
-                    {inputs.map((i) => (
-                      <option key={i.id} value={i.id}>
-                        {i.name}
-                      </option>
-                    ))}
-                  </select>
+                  <CustomSelect
+  value={selectedInputId}
+  onChange={setSelectedInputId}
+  options={
+    inputs.length === 0
+      ? [{ value: '', label: 'No input devices' }]
+      : inputs.map((i) => ({ value: i.id, label: i.name || 'Unnamed Input' }))
+  }
+/>
                 </div>
 
                 <div className="p-4 rounded-lg border border-zinc-800 bg-[#14171f] space-y-2">
                   <label className="text-[11px] uppercase tracking-wider text-zinc-500">
                     MIDI Output (To Pad)
                   </label>
-                  <select
-                    value={selectedOutputId}
-                    onChange={(e) => setSelectedOutputId(e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-xs text-zinc-100"
-                  >
-                    {outputs.length === 0 && <option value="">No output devices</option>}
-                    {outputs.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name}
-                      </option>
-                    ))}
-                  </select>
+                  <CustomSelect
+  value={selectedOutputId}
+  onChange={setSelectedOutputId}
+  options={
+    outputs.length === 0
+      ? [{ value: '', label: 'No output devices' }]
+      : outputs.map((o) => ({ value: o.id, label: o.name || 'Unnamed Output' }))
+  }
+/>
                 </div>
 
                 <div className="p-4 rounded-lg border border-zinc-800 bg-[#14171f] space-y-2">
@@ -1894,17 +1969,16 @@ export default function App() {
 
                 {/* Add Track */}
                 <div className="mt-5 pt-4 border-t border-zinc-800/80 flex items-center gap-2">
-                  <select
-                    value={addTrackPadId}
-                    onChange={(e) => setAddTrackPadId(e.target.value)}
-                    className="bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-xs text-zinc-100"
-                  >
-                    {pads.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label} (Ch{p.midiChannel} / N{p.midiNote})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="w-64">
+                    <CustomSelect
+                      value={addTrackPadId}
+                      onChange={setAddTrackPadId}
+                      options={pads.map((p) => ({
+                        value: p.id,
+                        label: `${p.label} (Ch${p.midiChannel} / N${p.midiNote})`,
+                      }))}
+                    />
+                  </div>
                   <button
                     onClick={addTrack}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100"
